@@ -104,25 +104,15 @@ function quadro(t) {
 }
 requestAnimationFrame(quadro);
 
-// Caixinha de música: "Noite Feliz" (Gruber, 1818, domínio público), tocada por código
-const F1 = 'G4 1.5 A4 .5 G4 1 E4 3 ', F2 = 'A4 2 A4 1 C5 1.5 B4 .5 A4 1 ' + F1;
-const mel = (F1 + F1 + 'D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 ' + F2 + F2 + 'D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6').split(' ');
-const ac = 'C C C C G G C C F F C C F F C C G G C C C G C C'.split(' '), AC = { C: ['C3', 'G3', 'E4'], G: ['G2', 'D3', 'B3'], F: ['F2', 'C3', 'A3'] };
-const hz = n => 440 * 2 ** (('C D EF G A B'.indexOf(n[0]) - 9 + (n[1] - 4) * 12) / 12);
-let A, mestre, prox = 0;
-function nota(n, t, vol) {
-  for (const [m, v, d] of [[1, 1, 2.6], [3.01, .16, .8], [5.4, .05, .3]]) { const o = A.createOscillator(), q = A.createGain(); o.frequency.value = hz(n) * m; q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(vol * v, t + .008); q.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(q).connect(mestre); o.start(t); o.stop(t + d) }
+// Caixinha de música: arquivo de áudio (toca no iPhone mesmo com a chave no silencioso)
+const A = new Audio('assets/musica.mp3'); A.loop = true; A.preload = 'auto';
+let ligada = false;
+// cala no mudo, com a página escondida ou enquanto a música dela está aberta
+function som() {
+  if (!ligada) return;
+  if ($('#som').classList.contains('mudo') || document.hidden || cont.querySelector('iframe')) A.pause();
+  else A.play().catch(() => addEventListener('click', som, { once: true }));
 }
-function volta() {
-  const b = .62; let t = prox;
-  for (let i = 0; i < mel.length; i += 2) { nota(mel[i][0] + (+mel[i][1] + 1), t, .16); t += mel[i + 1] * b }
-  ac.forEach((c, k) => AC[c].forEach((n, j) => nota(n[0] + (+n[1] + 1), prox + (k * 3 + j) * b, .05)));
-  prox = t + 1.5; setTimeout(volta, Math.max(0, (prox - A.currentTime - 3) * 1000));
-}
-// a caixinha cala no mudo, com a aba escondida ou enquanto a música dela está aberta
-function som() { if (A) $('#som').classList.contains('mudo') || document.hidden || cont.querySelector('iframe') ? A.suspend() : A.resume() }
-function toca() {
-  try { A = new (window.AudioContext || webkitAudioContext)(); mestre = A.createGain(); mestre.gain.value = .75; const e = A.createDelay(); e.delayTime.value = .31; const q = A.createGain(); q.gain.value = .24; mestre.connect(A.destination); mestre.connect(e); e.connect(q); q.connect(e); q.connect(A.destination); prox = A.currentTime + .5; volta() } catch (x) { $('#som').hidden = true }
-}
+function toca() { ligada = true; som() }
 $('#som').onclick = e => { const m = e.currentTarget.classList.toggle('mudo'); som(); e.currentTarget.setAttribute('aria-label', m ? 'Ligar a música' : 'Desligar a música') };
 document.addEventListener('visibilitychange', () => { som() });
