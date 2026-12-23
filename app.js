@@ -73,8 +73,8 @@ function final() {
 }
 $('#estrela').onclick = () => {
   if (!B.classList.contains('escuro')) return tempo();
-  $('#estrela').setAttribute('aria-label', 'Desde quando a gente se conhece'); B.classList.remove('escuro'); $('#cena').classList.add('aceso'); $('#abertura').classList.add('some');
-  Object.values(botoes).forEach(b => b.tabIndex = 0); $('#som').hidden = false; dica(); toca();
+  toca(); $('#estrela').setAttribute('aria-label', 'Desde quando a gente se conhece'); B.classList.remove('escuro'); $('#cena').classList.add('aceso'); $('#abertura').classList.add('some');
+  Object.values(botoes).forEach(b => b.tabIndex = 0); $('#som').hidden = false; dica();
 };
 
 // Luzes da árvore e neve
@@ -104,15 +104,19 @@ function quadro(t) {
 }
 requestAnimationFrame(quadro);
 
-// Caixinha de música: arquivo de áudio (toca no iPhone mesmo com a chave no silencioso)
-const A = new Audio('assets/musica.mp3'); A.loop = true; A.preload = 'auto';
-let ligada = false;
+// Caixinha de música: arquivo de áudio (o iPhone cala WebAudio quando está no silencioso)
+const A = $('#musica'), ligar = $('#ligar'); let ligada = false;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (x) {}
 // cala no mudo, com a página escondida ou enquanto a música dela está aberta
+const calar = () => $('#som').classList.contains('mudo') || document.hidden || !!cont.querySelector('iframe');
 function som() {
   if (!ligada) return;
-  if ($('#som').classList.contains('mudo') || document.hidden || cont.querySelector('iframe')) A.pause();
-  else A.play().catch(() => addEventListener('click', som, { once: true }));
+  if (calar()) { A.pause(); ligar.hidden = true; return }
+  const p = A.play(); if (p) p.then(() => ligar.hidden = true, () => ligar.hidden = calar());
 }
-function toca() { ligada = true; som() }
+function toca() { ligada = true; som(); setTimeout(() => { if (!calar() && !A.currentTime) ligar.hidden = false }, 3000) }
+ligar.onclick = () => { if (A.error) A.load(); som() };
+A.addEventListener('playing', () => { $('#som').classList.add('tocando'); ligar.hidden = true });
+A.addEventListener('pause', () => $('#som').classList.remove('tocando'));
 $('#som').onclick = e => { const m = e.currentTarget.classList.toggle('mudo'); som(); e.currentTarget.setAttribute('aria-label', m ? 'Ligar a música' : 'Desligar a música') };
 document.addEventListener('visibilitychange', () => { som() });

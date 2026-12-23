@@ -81,3 +81,6 @@ body.escuro .toque{bottom:calc(env(safe-area-inset-bottom) + 9dvh);font-size:20p
 .ver.musica .globo{width:min(30vw,17dvh,130px);margin-bottom:22px}
 .ver iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:10px;margin-bottom:24px;background:#000}
 @media(min-aspect-ratio:61/100){.arte,.noite{-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}}
+.ligar{position:fixed;z-index:4;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:var(--creme);color:var(--vinho);padding:11px 20px;border-radius:99px;font-size:17px}
+.ligar[hidden]{display:none}
+.som.tocando svg{animation:pulsa 1.86s ease-in-out infinite;color:var(--ouro)}
